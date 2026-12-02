@@ -76,6 +76,7 @@ public class TrangChuUI extends JFrame implements ActionListener {
     private TraCuuKhoUI pnlTraCuuKiemKe;
     private ThongKeDoanhThuUI pnlThongKeDoanhThu;
     private QuanLyThanhToanUI pnlThanhToan;
+    private NhaCungCapUI pnlNhaCungCap;
 
     private final javax.swing.Timer tmrDongHo;
     private CanhBaoHanSuDungUI pnlCanhBaoHanSuDung;
@@ -352,6 +353,16 @@ public class TrangChuUI extends JFrame implements ActionListener {
         }
     }
 
+    private void moNhaCungCap() {
+        boolean daTao = pnlNhaCungCap != null;
+        hienManHinh("nhacungcap", "Nhà cung cấp", btnDanhMuc, () -> {
+            pnlNhaCungCap = new NhaCungCapUI();
+            return pnlNhaCungCap.getContentPane();
+        });
+        if (daTao && pnlNhaCungCap != null)
+            pnlNhaCungCap.napLai();
+    }
+
     private void chuyenTuNhom(JButton btnNhom, Runnable hanhDong) {
         btnNhomDaChon = btnNhom;
 
@@ -518,6 +529,7 @@ public class TrangChuUI extends JFrame implements ActionListener {
         JPopupMenu pmnP = new JPopupMenu();
         themMuc(pmnP, "Danh mục sản phẩm", btnDanhMuc, () -> chuyenKho(0));
         themMuc(pmnP, "Sản phẩm", btnDanhMuc, () -> chuyenKho(1));
+        themMuc(pmnP, "Nhà cung cấp", btnDanhMuc, this::moNhaCungCap);
         themMuc(pmnP, "Khách hàng", btnDanhMuc, this::moKhachHang);
         themMuc(pmnP, "Thú cưng", btnDanhMuc, this::moThuCung);
         themMuc(pmnP, "Dịch vụ", btnDanhMuc, this::moDichVu);
