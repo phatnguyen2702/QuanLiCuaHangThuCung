@@ -168,6 +168,7 @@ public final class PhanQuyenControl {
             case "Phân ca nhân viên" -> Quyen.PHAN_CA;
             case "Danh mục sản phẩm" -> Quyen.DANH_MUC_SAN_PHAM;
             case "Sản phẩm" -> Quyen.SAN_PHAM;
+            case "Nhà cung cấp" -> Quyen.NHAP_KHO;
             case "Khách hàng" -> Quyen.KHACH_HANG;
             case "Thú cưng" -> Quyen.THU_CUNG;
             case "Dịch vụ" -> Quyen.DICH_VU;

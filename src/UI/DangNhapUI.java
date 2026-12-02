@@ -29,9 +29,8 @@ public class DangNhapUI extends JFrame implements ActionListener {
                 setTitle("Pet Shop Pro - Đăng Nhập");
                 setSize(1000, 570);
                 setLocationRelativeTo(null);
-                setExtendedState(JFrame.MAXIMIZED_BOTH);
                 setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                setResizable(true);
+                setResizable(false);
 
                 JPanel pnlMainPanel = new JPanel(new GridLayout(1, 2));
 
