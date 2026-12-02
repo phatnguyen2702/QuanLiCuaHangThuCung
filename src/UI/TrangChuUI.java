@@ -102,6 +102,7 @@ public class TrangChuUI extends JFrame implements ActionListener {
         setSize(1200, 720);
         setMinimumSize(new Dimension(980, 650));
         setLocationRelativeTo(null);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         setLayout(new BorderLayout());
