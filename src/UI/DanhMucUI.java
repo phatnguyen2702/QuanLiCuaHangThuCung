@@ -1,7 +1,9 @@
 package UI;
 import UI.TrangChuUI.UIStyle;
 import control.DanhMucControl;
+import control.NhapKhoControl;
 import entity.DanhMuc;
+import entity.NhaCungCap;
 import entity.SanPham;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -39,10 +41,17 @@ private final DefaultTableModel model = new DefaultTableModel(
         lblTieuDe2.setFont(UIStyle.font(Font.BOLD, 26));
         JButton btnThem = UIStyle.nutXanh("+ Thêm danh mục");
         btnThem.addActionListener(e -> themDanhMuc());
+        JButton btnThemNcc = UIStyle.nutPhu("Thêm nhà cung cấp");
+        btnThemNcc.setToolTipText("Thêm nhà cung cấp mới");
+        btnThemNcc.addActionListener(e -> themNhaCungCapMoi());
+        JPanel pnlNutThem = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        pnlNutThem.setOpaque(false);
+        pnlNutThem.add(btnThemNcc);
+        pnlNutThem.add(btnThem);
         JPanel pnlHang = new JPanel(new BorderLayout());
         pnlHang.setOpaque(false);
         pnlHang.add(lblTieuDe2, BorderLayout.WEST);
-        pnlHang.add(btnThem, BorderLayout.EAST);
+        pnlHang.add(pnlNutThem, BorderLayout.EAST);
         JPanel pnlThe = UIStyle.theThongKe("Tổng danh mục", lblTong);
         pnlThe.setPreferredSize(new Dimension(250, 88));
         JPanel pnlHangThe = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -103,6 +112,95 @@ private final DefaultTableModel model = new DefaultTableModel(
             UIStyle.loi(this, ex);
         }
     }
+    private void themNhaCungCapMoi() {
+        try {
+            NhaCungCapDialog winDlg = new NhaCungCapDialog(
+                    SwingUtilities.getWindowAncestor(this),
+                    NhapKhoControl.taoMaNhaCungCapMoi());
+            winDlg.setVisible(true);
+            NhaCungCap moi = winDlg.getKetQua();
+            if (moi != null) {
+                UIStyle.thongBao(this, "Đã thêm nhà cung cấp " + moi.getTenNhaCungCap() + ".");
+            }
+        } catch (Exception ex) {
+            UIStyle.loi(this, ex);
+        }
+    }
+
+    private static class NhaCungCapDialog extends JDialog {
+        private final JTextField txtMa = UIStyle.o(22);
+        private final JTextField txtTen = UIStyle.o(22);
+        private final JTextField txtSdt = UIStyle.o(22);
+        private final JTextField txtEmail = UIStyle.o(22);
+        private final JTextField txtDiaChi = UIStyle.o(22);
+        private NhaCungCap ketQua = null;
+        public NhaCungCapDialog(Window winCha, String maMoi) {
+            super(winCha, "Thêm nhà cung cấp", ModalityType.APPLICATION_MODAL);
+            JPanel pnlForm = new JPanel(new GridBagLayout());
+            pnlForm.setBorder(new EmptyBorder(20, 25, 10, 25));
+            UIStyle.hang(pnlForm, 0, "Mã NCC", txtMa, false);
+            UIStyle.hang(pnlForm, 1, "Tên NCC", txtTen, false);
+            UIStyle.hang(pnlForm, 2, "Số điện thoại", txtSdt, false);
+            UIStyle.hang(pnlForm, 3, "Email", txtEmail, false);
+            UIStyle.hang(pnlForm, 4, "Địa chỉ", txtDiaChi, false);
+            txtMa.setText(maMoi);
+            JButton btnHuy = UIStyle.nutPhu("Hủy");
+            JButton btnLuu = UIStyle.nutXanh("Lưu");
+            btnHuy.addActionListener(e -> dispose());
+            btnLuu.addActionListener(e -> luuNhaCungCap());
+            JPanel pnlNut = UIStyle.hangNut(btnHuy, btnLuu);
+            pnlNut.setBorder(new EmptyBorder(5, 25, 20, 25));
+            setLayout(new BorderLayout());
+            add(pnlForm, BorderLayout.CENTER);
+            add(pnlNut, BorderLayout.SOUTH);
+            getRootPane().setDefaultButton(btnLuu);
+            pack();
+            setResizable(false);
+            setLocationRelativeTo(winCha);
+        }
+        private static String chuyenChuoiRongThanhNull(String s) {
+            return s.isEmpty() ? null : s;
+        }
+        private void luuNhaCungCap() {
+            String ma = txtMa.getText().trim();
+            String ten = txtTen.getText().trim();
+            String sdt = txtSdt.getText().trim();
+            String email = txtEmail.getText().trim();
+            String diaChi = txtDiaChi.getText().trim();
+            if (ma.isEmpty() || ten.isEmpty()) {
+                UIStyle.canhBao(this, "Vui lòng nhập mã và tên nhà cung cấp.");
+                return;
+            }
+            if (ma.length() > 10 || ten.length() > 50
+                    || sdt.length() > 15 || email.length() > 50
+                    || diaChi.length() > 50) {
+                UIStyle.canhBao(this,
+                        "Độ dài tối đa: mã 10, tên 50, SĐT 15, email 50, địa chỉ 50 ký tự.");
+                return;
+            }
+            if (!sdt.isEmpty() && !sdt.matches("[0-9+ .-]+")) {
+                UIStyle.canhBao(this, "Số điện thoại chỉ gồm chữ số.");
+                return;
+            }
+            if (!email.isEmpty() && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+                UIStyle.canhBao(this, "Email chưa đúng định dạng.");
+                return;
+            }
+            NhaCungCap n = new NhaCungCap(ma, ten,
+                    chuyenChuoiRongThanhNull(sdt), chuyenChuoiRongThanhNull(email), chuyenChuoiRongThanhNull(diaChi));
+            try {
+                if (!NhapKhoControl.themNhaCungCap(n)) throw new IllegalStateException("Không thêm được nhà cung cấp.");
+                ketQua = n;
+                dispose();
+            } catch (Exception ex) {
+                UIStyle.loi(this, ex);
+            }
+        }
+        public NhaCungCap getKetQua() {
+            return ketQua;
+        }
+    }
+
     private DanhMuc dangChon() {
         int[] rows = tblDuLieu2.getSelectedRows();
         if (rows.length == 0) {
@@ -302,3 +400,4 @@ private final DefaultTableModel model = new DefaultTableModel(
         }
     }
 }
+
