@@ -238,6 +238,27 @@ public class NhapKhoDAO {
             return ps.executeUpdate() == 1;
         }
     }
+    public boolean capNhatNhaCungCap(NhaCungCap nhaCungCap) throws SQLException {
+        PhanQuyenControl.yeuCau(PhanQuyenControl.Quyen.NHAP_KHO);
+        String sql = "UPDATE Nhacungcap SET tenNhaCungCap=?,soDienThoai=?,email=?,diaChi=? "
+                + "WHERE maNhaCungCap=?";
+        try (Connection con = connectDB.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, nhaCungCap.getTenNhaCungCap());
+            ps.setString(2, nhaCungCap.getSoDienThoai());
+            ps.setString(3, nhaCungCap.getEmail());
+            ps.setString(4, nhaCungCap.getDiaChi());
+            ps.setString(5, nhaCungCap.getMaNhaCungCap());
+            return ps.executeUpdate() == 1;
+        }
+    }
+    public boolean xoaNhaCungCap(String maNhaCungCap) throws SQLException {
+        PhanQuyenControl.yeuCau(PhanQuyenControl.Quyen.NHAP_KHO);
+        String sql = "DELETE FROM Nhacungcap WHERE maNhaCungCap=?";
+        try (Connection con = connectDB.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, maNhaCungCap);
+            return ps.executeUpdate() == 1;
+        }
+    }
     public ArrayList<SanPham> timSanPhamTheoNhaCungCap(String maNhaCungCap) throws SQLException {
         String sql = "SELECT maSanPham,tenSanPham,giaNhap,giaBan,maDanhMuc,maNhaCungCap FROM SanPham "
                 + "WHERE maNhaCungCap=? ORDER BY maSanPham";

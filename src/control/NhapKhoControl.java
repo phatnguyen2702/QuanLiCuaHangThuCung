@@ -55,6 +55,16 @@ public final class NhapKhoControl {
         try { return dao.themNhaCungCap(nhaCungCap); }
         catch (SQLException ex) { ex.printStackTrace(); return false; }
     }
+    public static boolean capNhatNhaCungCap(NhaCungCap nhaCungCap) {
+        kiemTraNhaCungCap(nhaCungCap);
+        try { return dao.capNhatNhaCungCap(nhaCungCap); }
+        catch (SQLException ex) { ex.printStackTrace(); return false; }
+    }
+    public static boolean xoaNhaCungCap(String maNhaCungCap) {
+        kiemTraMa(maNhaCungCap, "Mã nhà cung cấp");
+        try { return dao.xoaNhaCungCap(maNhaCungCap); }
+        catch (SQLException ex) { ex.printStackTrace(); return false; }
+    }
     public static ArrayList<SanPham> timSanPhamTheoNhaCungCap(String maNhaCungCap) {
         kiemTraMa(maNhaCungCap, "Mã nhà cung cấp");
         try { return dao.timSanPhamTheoNhaCungCap(maNhaCungCap); }

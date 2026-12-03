@@ -41,13 +41,27 @@ public class NhaCungCapUI extends JFrame {
         pnlThe.setLayout(new BorderLayout(0, 12));
         JPanel pnlCongCu = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         pnlCongCu.setOpaque(false);
-        JButton btnTim = UIStyle.nutChinh("Tải lại danh sách");
+        JButton btnTim = UIStyle.nutChinh("Tìm");
+        JButton btnSua = UIStyle.nutPhu("Sửa");
+        JButton btnXoa = UIStyle.nutXoa("Xóa");
         btnTim.addActionListener(e -> napLai());
+        btnSua.addActionListener(e -> suaNhaCungCap());
+        btnXoa.addActionListener(e -> xoaNhaCungCap());
         txtTim.addActionListener(e -> napLai());
         pnlCongCu.add(UIStyle.nhan("Tìm theo mã hoặc tên:"));
         pnlCongCu.add(txtTim);
         pnlCongCu.add(btnTim);
+        pnlCongCu.add(btnSua);
+        pnlCongCu.add(btnXoa);
         UIStyle.taoBang(tblNhaCungCap, 0, 1, 2, 3, 4);
+        tblNhaCungCap.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblNhaCungCap.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && tblNhaCungCap.getSelectedRow() >= 0)
+                    suaNhaCungCap();
+            }
+        });
         pnlThe.add(pnlCongCu, BorderLayout.NORTH);
         pnlThe.add(UIStyle.cuon(tblNhaCungCap), BorderLayout.CENTER);
         add(pnlThe, BorderLayout.CENTER);
@@ -75,10 +89,55 @@ public class NhaCungCapUI extends JFrame {
     private void themNhaCungCap() {
         try {
             NhaCungCapDialog dlg = new NhaCungCapDialog(
-                    SwingUtilities.getWindowAncestor(this), NhapKhoControl.taoMaNhaCungCapMoi());
+                    SwingUtilities.getWindowAncestor(this), null, NhapKhoControl.taoMaNhaCungCapMoi());
             dlg.setVisible(true);
             if (dlg.daLuu())
                 napLai();
+        } catch (Exception ex) {
+            UIStyle.loi(this, ex);
+        }
+    }
+
+    private NhaCungCap nhaCungCapDangChon() {
+        int row = tblNhaCungCap.getSelectedRow();
+        if (row < 0) {
+            UIStyle.canhBao(this, "Vui lòng chọn nhà cung cấp trong danh sách.");
+            return null;
+        }
+        String ma = String.valueOf(tblNhaCungCap.getValueAt(row, 0));
+        for (NhaCungCap ncc : dsNhaCungCap) {
+            if (ma.equals(ncc.getMaNhaCungCap()))
+                return ncc;
+        }
+        UIStyle.canhBao(this, "Không tìm thấy thông tin nhà cung cấp đã chọn. Vui lòng tải lại danh sách.");
+        return null;
+    }
+
+    private void suaNhaCungCap() {
+        NhaCungCap ncc = nhaCungCapDangChon();
+        if (ncc == null)
+            return;
+        NhaCungCapDialog dlg = new NhaCungCapDialog(
+                SwingUtilities.getWindowAncestor(this), ncc, null);
+        dlg.setVisible(true);
+        if (dlg.daLuu())
+            napLai();
+    }
+
+    private void xoaNhaCungCap() {
+        NhaCungCap ncc = nhaCungCapDangChon();
+        if (ncc == null)
+            return;
+        if (!UIStyle.xacNhan(this, "Bạn có chắc muốn xóa nhà cung cấp \""
+                + ncc.getTenNhaCungCap() + "\" (" + ncc.getMaNhaCungCap() + ")?"))
+            return;
+        try {
+            if (!NhapKhoControl.xoaNhaCungCap(ncc.getMaNhaCungCap())) {
+                UIStyle.canhBao(this, "Không xóa được nhà cung cấp. Có thể nhà cung cấp đang được "
+                        + "sản phẩm hoặc phiếu nhập sử dụng.");
+                return;
+            }
+            napLai();
         } catch (Exception ex) {
             UIStyle.loi(this, ex);
         }
@@ -90,10 +149,12 @@ public class NhaCungCapUI extends JFrame {
         private final JTextField txtSdt = UIStyle.o(22);
         private final JTextField txtEmail = UIStyle.o(22);
         private final JTextField txtDiaChi = UIStyle.o(22);
+        private final boolean dangSua;
         private boolean daLuu;
 
-        NhaCungCapDialog(Window cha, String maMoi) {
-            super(cha, "Thêm nhà cung cấp", ModalityType.APPLICATION_MODAL);
+        NhaCungCapDialog(Window cha, NhaCungCap ncc, String maMoi) {
+            super(cha, ncc == null ? "Thêm nhà cung cấp" : "Sửa nhà cung cấp", ModalityType.APPLICATION_MODAL);
+            dangSua = ncc != null;
             JPanel pnlForm = new JPanel(new GridBagLayout());
             pnlForm.setBorder(new EmptyBorder(20, 25, 10, 25));
             UIStyle.hang(pnlForm, 0, "Mã NCC", txtMa, false);
@@ -101,9 +162,15 @@ public class NhaCungCapUI extends JFrame {
             UIStyle.hang(pnlForm, 2, "Số điện thoại", txtSdt, false);
             UIStyle.hang(pnlForm, 3, "Email", txtEmail, false);
             UIStyle.hang(pnlForm, 4, "Địa chỉ", txtDiaChi, false);
-            txtMa.setText(maMoi);
+            txtMa.setText(dangSua ? ncc.getMaNhaCungCap() : maMoi);
             txtMa.setEditable(false);
             txtMa.setBackground(UIStyle.READONLY);
+            if (dangSua) {
+                txtTen.setText(ncc.getTenNhaCungCap());
+                txtSdt.setText(ncc.getSoDienThoai());
+                txtEmail.setText(ncc.getEmail());
+                txtDiaChi.setText(ncc.getDiaChi());
+            }
 
             JButton btnHuy = UIStyle.nutPhu("Hủy");
             JButton btnLuu = UIStyle.nutXanh("Lưu");
@@ -145,8 +212,13 @@ public class NhaCungCapUI extends JFrame {
 
             NhaCungCap ncc = new NhaCungCap(ma, ten, nullNeuRong(sdt), nullNeuRong(email), nullNeuRong(diaChi));
             try {
-                if (!NhapKhoControl.themNhaCungCap(ncc))
-                    throw new IllegalStateException("Không thêm được nhà cung cấp.");
+                boolean luuThanhCong = dangSua
+                        ? NhapKhoControl.capNhatNhaCungCap(ncc)
+                        : NhapKhoControl.themNhaCungCap(ncc);
+                if (!luuThanhCong)
+                    throw new IllegalStateException(dangSua
+                            ? "Không cập nhật được nhà cung cấp."
+                            : "Không thêm được nhà cung cấp.");
                 daLuu = true;
                 dispose();
             } catch (Exception ex) {
