@@ -26,7 +26,6 @@ import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.text.NumberFormat;
@@ -45,7 +44,6 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -61,9 +59,10 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableCellRenderer;
+import util.HoaDonPdfExporter;
 
 public class QuanLyThanhToanUI extends JFrame implements ActionListener, MouseListener {
 
@@ -1369,14 +1368,7 @@ public class QuanLyThanhToanUI extends JFrame implements ActionListener, MouseLi
             if (!maPhieuDichVuTrongDonHang.isEmpty()) {
                 capNhatPhieuDichVu.run();
             }
-            String noiDungHoaDon = taoNoiDungHoaDon(
-                    phuongThuc.getTenPhuongThuc(), tongThanhToan);
-            noiDungHoaDon = "PET SHOP PRO\n"
-                    + "Địa chỉ: 12 Nguyễn Văn Bảo, Hạnh Thông, Hồ Chí Minh\n"
-                    + "Nhân viên lập: " + (tenNhanVien == null ? "" : tenNhanVien) + "\n"
-                    + "HÓA ĐƠN: " + maHoaDonDaLuu + "\n"
-                    + noiDungHoaDon;
-            hienXacNhanHoaDon(noiDungHoaDon, maHoaDonDaLuu);
+            hienXacNhanHoaDon(maHoaDonDaLuu, tongThanhToan);
             chiTiet.clear();
             tableModel.fireTableDataChanged();
             maKhachHang = null;
@@ -1480,86 +1472,209 @@ public class QuanLyThanhToanUI extends JFrame implements ActionListener, MouseLi
         }
     }
 
-    private String taoNoiDungHoaDon(String tenPhuongThuc, double tong) {
-        StringBuilder text = new StringBuilder();
-        text.append("Ngày lập: ").append(layNgayLap().format(
-                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))).append('\n');
-        text.append("Khách hàng: ").append(txtTenKhachHang.getText())
-                .append(" - ").append(maKhachHang).append('\n');
-        text.append("----------------------------------------\n");
-        for (entity.ChiTietHoaDon item : chiTiet) {
-            text.append(item.getTenMatHang()).append(" x")
-                    .append(item.getSoLuong()).append("  ")
-                    .append(dinhDangTien(item.getThanhTien())).append('\n');
-        }
-        text.append("----------------------------------------\n");
-        text.append("Tổng hàng: ").append(dinhDangTien(tinhTongHang())).append('\n');
-        if (voucher != null) {
-            text.append("Voucher ").append(voucher.getTenVoucher()).append(": -")
-                    .append(dinhDangTien(tinhTienGiam())).append('\n');
-        }
-        text.append("Tổng thanh toán: ").append(dinhDangTien(tong)).append('\n');
-        text.append("Phương thức: ").append(tenPhuongThuc).append('\n');
-        if (tenPhuongThuc.toLowerCase(Locale.forLanguageTag("vi-VN")).contains("tiền mặt")) {
-            double tienDua = docTienKhachDua();
-            text.append("Khách đưa: ").append(dinhDangTien(tienDua)).append('\n');
-            text.append("Tiền thừa: ").append(dinhDangTien(tienDua - tong)).append('\n');
-        }
-        text.append("\nCảm ơn quý khách!");
-        return text.toString();
-    }
+    private void hienXacNhanHoaDon(String maHoaDon, double tong) {
+        JPanel preview = new JPanel(new BorderLayout(0, 8));
+        preview.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        preview.setPreferredSize(new Dimension(980, 590));
+        JPanel info = taoThongTinHoaDonPanel(maHoaDon, tong);
 
-    private void xuatHoaDonTxt(String noiDung, String maHoaDon) {
-        JFileChooser fchChonTep = new JFileChooser();
-        fchChonTep.setDialogTitle("Lưu hóa đơn dạng TXT");
-        fchChonTep.setSelectedFile(new java.io.File("HoaDon-" + maHoaDon + ".txt"));
-        fchChonTep.setFileFilter(new FileNameExtensionFilter("Tệp văn bản (*.txt)", "txt"));
-        if (fchChonTep.showSaveDialog(pnlNoiDung) != JFileChooser.APPROVE_OPTION) {
-            return;
+        JTable invoiceTable = new JTable(new HoaDonPreviewModel(chiTiet));
+        invoiceTable.setRowHeight(28);
+        invoiceTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        invoiceTable.setFillsViewportHeight(true);
+        invoiceTable.setGridColor(BORDER);
+        invoiceTable.setShowGrid(true);
+        invoiceTable.setIntercellSpacing(new Dimension(1, 1));
+        invoiceTable.getTableHeader().setBackground(NAVY);
+        invoiceTable.getTableHeader().setForeground(Color.WHITE);
+        invoiceTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        invoiceTable.getTableHeader().setPreferredSize(new Dimension(0, 34));
+        int[] widths = { 42, 100, 82, 220, 110, 55, 100, 115 };
+        for (int column = 0; column < widths.length; column++) {
+            invoiceTable.getColumnModel().getColumn(column).setPreferredWidth(widths[column]);
         }
+        invoiceTable.setDefaultRenderer(Object.class, new WrappedCellRenderer());
+        invoiceTable.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent event) {
+                SwingUtilities.invokeLater(() -> adjustInvoiceRowHeights(invoiceTable));
+            }
+        });
 
-        Path file = fchChonTep.getSelectedFile().toPath();
-        if (!file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt")) {
-            file = file.resolveSibling(file.getFileName() + ".txt");
-        }
-        if (Files.exists(file)
-                && JOptionPane.showConfirmDialog(
-                        pnlNoiDung,
-                        "Tệp đã tồn tại. Bạn có muốn ghi đè không?",
-                        "Xác nhận ghi đè",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
-            return;
-        }
-        try {
-            Files.write(file, noiDung.getBytes(StandardCharsets.UTF_8));
-            JOptionPane.showMessageDialog(
-                    pnlNoiDung,
-                    "Đã lưu hóa đơn:\n" + file.toAbsolutePath(),
-                    "Xuất hóa đơn thành công",
-                    JOptionPane.INFORMATION_MESSAGE);
-        } catch (IOException e) {
-            hienLoi("Không thể xuất hóa đơn: " + e.getMessage());
-        }
-    }
-
-    private void hienXacNhanHoaDon(String noiDung, String maHoaDon) {
-        JTextArea txaPreview = new JTextArea(noiDung, 18, 38);
-        txaPreview.setEditable(false);
-        txaPreview.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        txaPreview.setCaretPosition(0);
+        preview.add(new JScrollPane(info), BorderLayout.NORTH);
+        preview.add(new JScrollPane(invoiceTable), BorderLayout.CENTER);
+        JLabel total = new JLabel("TỔNG THANH TOÁN: " + dinhDangTien(tong));
+        total.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        total.setForeground(NAVY);
+        total.setHorizontalAlignment(SwingConstants.RIGHT);
+        total.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER),
+                BorderFactory.createEmptyBorder(8, 0, 0, 4)));
+        preview.add(total, BorderLayout.SOUTH);
 
         int action = JOptionPane.showOptionDialog(
                 pnlNoiDung,
-                new JScrollPane(txaPreview),
-                "Thanh toán thành công",
-                JOptionPane.YES_NO_OPTION,
+                preview,
+                "Hóa đơn",
+                JOptionPane.DEFAULT_OPTION,
                 JOptionPane.INFORMATION_MESSAGE,
                 null,
-                new Object[] { "Xuất hóa đơn", "Đóng" },
-                "Xuất hóa đơn");
+                new Object[] { "Lưu PDF", "Đóng" },
+                "Đóng");
         if (action == 0) {
-            xuatHoaDonTxt(noiDung, maHoaDon);
+            inHoaDonPdf(invoiceTable, maHoaDon, tong);
+        }
+    }
+
+    private JPanel taoThongTinHoaDonPanel(String maHoaDon, double tong) {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(new Color(246, 249, 252));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+
+        JLabel title = new JLabel("PET SHOP PRO");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        title.setForeground(NAVY);
+        addInvoiceInfoCell(panel, title, 0, 0, 4, 1.0);
+        JLabel address = new JLabel("12 Nguyễn Văn Bảo, Hạnh Thông, Hồ Chí Minh");
+        address.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        address.setForeground(new Color(95, 112, 130));
+        addInvoiceInfoCell(panel, address, 0, 1, 4, 1.0);
+
+        List<HoaDonPdfExporter.InfoRow> rows = new ArrayList<>(
+                taoDongThongTinHoaDon(maHoaDon));
+        rows.add(new HoaDonPdfExporter.InfoRow(
+                "Tổng hàng:", dinhDangTien(tinhTongHang()),
+                voucher == null ? "Giảm giá:" : "Voucher:",
+                voucher == null ? "0 ₫" : voucher.getTenVoucher()
+                        + " (-" + dinhDangTien(tinhTienGiam()) + ")"));
+        if (phuongThucHienTai.getTenPhuongThuc()
+                .toLowerCase(Locale.forLanguageTag("vi-VN")).contains("tiền mặt")) {
+            double tienDua = docTienKhachDua();
+            rows.add(new HoaDonPdfExporter.InfoRow(
+                    "Khách đưa:", dinhDangTien(tienDua),
+                    "Tiền thừa:", dinhDangTien(tienDua - tong)));
+        }
+        for (int row = 0; row < rows.size(); row++) {
+            HoaDonPdfExporter.InfoRow info = rows.get(row);
+            int gridY = row + 2;
+            addInvoiceInfoCell(panel, taoNhanThongTin(info.getLeftLabel()), 0, gridY, 1, 0.18);
+            addInvoiceInfoCell(panel, taoGiaTriThongTin(info.getLeftValue()), 1, gridY, 1, 0.32);
+            addInvoiceInfoCell(panel, taoNhanThongTin(info.getRightLabel()), 2, gridY, 1, 0.18);
+            addInvoiceInfoCell(panel, taoGiaTriThongTin(info.getRightValue()), 3, gridY, 1, 0.32);
+        }
+        return panel;
+    }
+
+    private List<HoaDonPdfExporter.InfoRow> taoDongThongTinHoaDon(String maHoaDon) {
+        String customerName = txtTenKhachHang.getText().trim();
+        String phone = txtSoDienThoai.getText().trim();
+        return List.of(
+                new HoaDonPdfExporter.InfoRow(
+                        "Mã hóa đơn:", maHoaDon,
+                        "Ngày lập:", layNgayLap().format(
+                                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))),
+                new HoaDonPdfExporter.InfoRow(
+                        "Khách hàng:", customerName.isEmpty() ? "Khách lẻ" : customerName,
+                        "Mã khách hàng:", maKhachHang == null ? "Không có" : maKhachHang),
+                new HoaDonPdfExporter.InfoRow(
+                        "Nhân viên lập:", tenNhanVien == null ? "" : tenNhanVien,
+                        "Số điện thoại:", phone.isEmpty() ? "Không có" : phone),
+                new HoaDonPdfExporter.InfoRow(
+                        "Thú cưng:", layTenThuCungHoaDon(),
+                        "Thanh toán:", phuongThucHienTai.getTenPhuongThuc()));
+    }
+
+    private static JLabel taoNhanThongTin(String value) {
+        JLabel label = new JLabel(value);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        label.setForeground(new Color(95, 112, 130));
+        return label;
+    }
+
+    private static JLabel taoGiaTriThongTin(String value) {
+        JLabel label = new JLabel(value);
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        label.setForeground(new Color(45, 57, 70));
+        return label;
+    }
+
+    private static void addInvoiceInfoCell(
+            JPanel panel, Component component, int x, int y, int width, double weight) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = x;
+        constraints.gridy = y;
+        constraints.gridwidth = width;
+        constraints.weightx = weight;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.anchor = GridBagConstraints.WEST;
+        constraints.insets = new Insets(3, 5, 3, 5);
+        panel.add(component, constraints);
+    }
+
+    private String layTenThuCungHoaDon() {
+        List<String> names = new ArrayList<>();
+        for (entity.ChiTietHoaDon item : chiTiet) {
+            String name = "Thú cưng".equals(item.getLoaiHang())
+                    ? item.getTenMatHang()
+                    : item.getTenThuCung();
+            if (name != null && !name.isBlank() && !names.contains(name)) {
+                names.add(name);
+            }
+        }
+        return names.isEmpty() ? "Không có" : String.join(", ", names);
+    }
+
+    private void inHoaDonPdf(JTable table, String maHoaDon, double tong) {
+        Path output = HoaDonPdfExporter.chooseOutput(
+                pnlNoiDung, "HoaDon-" + maHoaDon);
+        if (output == null) {
+            return;
+        }
+        try {
+            adjustInvoiceRowHeights(table);
+            List<HoaDonPdfExporter.InfoRow> invoiceInfo =
+                    taoDongThongTinHoaDon(maHoaDon);
+            StringBuilder footer = new StringBuilder(
+                    "Tổng hàng: " + dinhDangTien(tinhTongHang()));
+            if (voucher != null) {
+                footer.append("    Voucher ").append(voucher.getTenVoucher())
+                        .append(": -").append(dinhDangTien(tinhTienGiam()));
+            }
+            if (phuongThucHienTai.getTenPhuongThuc()
+                    .toLowerCase(Locale.forLanguageTag("vi-VN")).contains("tiền mặt")) {
+                double tienDua = docTienKhachDua();
+                footer.append("    Khách đưa: ").append(dinhDangTien(tienDua))
+                        .append("    Tiền thừa: ").append(dinhDangTien(tienDua - tong));
+            }
+            footer.append("    TỔNG THANH TOÁN: ").append(dinhDangTien(tong));
+            HoaDonPdfExporter.export(
+                    table,
+                    "Địa chỉ: 12 Nguyễn Văn Bảo, Hạnh Thông, Hồ Chí Minh",
+                    invoiceInfo,
+                    footer.toString(),
+                    output);
+            JOptionPane.showMessageDialog(
+                    pnlNoiDung,
+                    "Đã lưu hóa đơn PDF:\n" + output.toAbsolutePath(),
+                    "Xuất hóa đơn thành công",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException e) {
+            hienLoi("Không thể lưu hóa đơn PDF: " + e.getMessage());
+        }
+    }
+
+    private static void adjustInvoiceRowHeights(JTable table) {
+        for (int row = 0; row < table.getRowCount(); row++) {
+            int height = 28;
+            for (int column = 0; column < table.getColumnCount(); column++) {
+                Component renderer = table.prepareRenderer(
+                        table.getCellRenderer(row, column), row, column);
+                renderer.setSize(table.getColumnModel().getColumn(column).getWidth(), Short.MAX_VALUE);
+                height = Math.max(height, renderer.getPreferredSize().height + 6);
+            }
+            table.setRowHeight(row, height);
         }
     }
 
@@ -1665,6 +1780,87 @@ public class QuanLyThanhToanUI extends JFrame implements ActionListener, MouseLi
     private void hienLoi(String message) {
         JOptionPane.showMessageDialog(pnlNoiDung, message, "Thanh toán",
                 JOptionPane.ERROR_MESSAGE);
+    }
+
+    private static class HoaDonPreviewModel extends AbstractTableModel {
+        private static final String[] COLUMNS = {
+                "STT", "Mã hàng", "Loại", "Tên hàng", "Thú cưng",
+                "SL", "Đơn giá", "Thành tiền"
+        };
+        private final List<entity.ChiTietHoaDon> details;
+
+        private HoaDonPreviewModel(List<entity.ChiTietHoaDon> details) {
+            this.details = List.copyOf(details);
+        }
+
+        @Override
+        public int getRowCount() {
+            return details.size();
+        }
+
+        @Override
+        public int getColumnCount() {
+            return COLUMNS.length;
+        }
+
+        @Override
+        public String getColumnName(int column) {
+            return COLUMNS[column];
+        }
+
+        @Override
+        public Object getValueAt(int row, int column) {
+            entity.ChiTietHoaDon item = details.get(row);
+            switch (column) {
+                case 0:
+                    return row + 1;
+                case 1:
+                    return item.getMaHang();
+                case 2:
+                    return item.getLoaiHang();
+                case 3:
+                    return item.getTenMatHang();
+                case 4:
+                    if ("Thú cưng".equals(item.getLoaiHang())) {
+                        return item.getTenMatHang();
+                    }
+                    return item.getTenThuCung() == null || item.getTenThuCung().isBlank()
+                            ? "Không có" : item.getTenThuCung();
+                case 5:
+                    return item.getSoLuong();
+                case 6:
+                    return dinhDangTien(item.getDonGia());
+                case 7:
+                    return dinhDangTien(item.getThanhTien());
+                default:
+                    throw new IllegalArgumentException("Cột không hợp lệ.");
+            }
+        }
+    }
+
+    private static class WrappedCellRenderer extends JLabel implements TableCellRenderer {
+        private WrappedCellRenderer() {
+            setOpaque(true);
+            setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            setBorder(BorderFactory.createEmptyBorder(3, 5, 3, 5));
+            setVerticalAlignment(SwingConstants.CENTER);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(
+                JTable table, Object value, boolean selected, boolean focused, int row, int column) {
+            String text = value == null ? "" : value.toString();
+            setText("<html>" + text.replace("&", "&amp;")
+                    .replace("<", "&lt;").replace(">", "&gt;") + "</html>");
+            setBackground(selected ? table.getSelectionBackground()
+                    : row % 2 == 0 ? Color.WHITE : new Color(246, 249, 252));
+            setForeground(selected ? table.getSelectionForeground() : table.getForeground());
+            setComponentOrientation(table.getComponentOrientation());
+            setHorizontalAlignment(column == 0 || column == 5
+                    ? SwingConstants.CENTER
+                    : column >= 6 ? SwingConstants.RIGHT : SwingConstants.LEFT);
+            return this;
+        }
     }
 
     private class DonHangModel extends AbstractTableModel {
