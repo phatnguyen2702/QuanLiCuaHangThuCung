@@ -51,7 +51,7 @@ public class HoaDonDAO {
     }
 
     public ThongKe layThongKe() throws SQLException {
-        control.PhanQuyenControl.yeuCau(control.PhanQuyenControl.Quyen.THONG_KE_DOANH_THU);
+        control.PhanQuyenControl.yeuCau(control.PhanQuyenControl.Quyen.TRA_CUU_HOA_DON);
         String sql = """
                 SELECT (SELECT COUNT(*) FROM HoaDon) AS tongHoaDon,
                        (SELECT COUNT(*) FROM HoaDon WHERE CAST(ngayLap AS DATE) = CAST(GETDATE() AS DATE)) AS hoaDonHomNay,

@@ -2,6 +2,8 @@ package UI;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.border.CompoundBorder;
 
 import control.DangNhapControl;
 import entity.NhanVien;
@@ -9,12 +11,14 @@ import entity.NhanVien;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 public class DangNhapUI extends JFrame implements ActionListener {
 
         private JTextField txtTaiKhoan;
         private JPasswordField txtMatKhau;
         private JButton btnDangNhap;
+        private JButton btnQuenMatKhau;
 
         private final Color NAVY = new Color(18, 48, 82);
 
@@ -129,7 +133,7 @@ public class DangNhapUI extends JFrame implements ActionListener {
                 pnlBackground.setBackground(LIGHT_BLUE);
                 JPanel pnlCard = new JPanel();
                 pnlCard.setBackground(Color.WHITE);
-                pnlCard.setPreferredSize(new Dimension(360, 395));
+                pnlCard.setPreferredSize(new Dimension(360, 420));
                 pnlCard.setBorder(new EmptyBorder(35, 35, 35, 35));
                 pnlCard.setLayout(new BoxLayout(pnlCard, BoxLayout.Y_AXIS));
                 JLabel lblTitle2 = new JLabel("Đăng Nhập");
@@ -146,11 +150,7 @@ public class DangNhapUI extends JFrame implements ActionListener {
                 pnlCard.add(lblTaiKhoan2);
                 pnlCard.add(Box.createVerticalStrut(7));
                 txtTaiKhoan = new JTextField();
-
-                txtTaiKhoan.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-                txtTaiKhoan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-
-                txtTaiKhoan.setAlignmentX(Component.LEFT_ALIGNMENT);
+                kieuO(txtTaiKhoan);
 
                 txtTaiKhoan.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
                         private void locTaiKhoan() {
@@ -177,7 +177,7 @@ public class DangNhapUI extends JFrame implements ActionListener {
                                 locTaiKhoan();
                         }
                 });
-                pnlCard.add(txtTaiKhoan);
+                pnlCard.add(taoKhungO(txtTaiKhoan));
                 pnlCard.add(Box.createVerticalStrut(18));
 
                 JLabel lblMatKhau = new JLabel("MẬT KHẨU");
@@ -188,12 +188,23 @@ public class DangNhapUI extends JFrame implements ActionListener {
                 pnlCard.add(Box.createVerticalStrut(7));
 
                 txtMatKhau = new JPasswordField();
-                txtMatKhau.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-                txtMatKhau.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-                txtMatKhau.setAlignmentX(Component.LEFT_ALIGNMENT);
-                pnlCard.add(txtMatKhau);
+                kieuO(txtMatKhau);
+                pnlCard.add(taoKhungO(txtMatKhau));
 
-                pnlCard.add(Box.createVerticalStrut(20));
+                pnlCard.add(Box.createVerticalStrut(8));
+                btnQuenMatKhau = new JButton("Quên mật khẩu?");
+                btnQuenMatKhau.setContentAreaFilled(false);
+                btnQuenMatKhau.setBorderPainted(false);
+                btnQuenMatKhau.setFocusPainted(false);
+                btnQuenMatKhau.setForeground(new Color(35, 96, 160));
+                btnQuenMatKhau.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+                btnQuenMatKhau.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                btnQuenMatKhau.setAlignmentX(Component.LEFT_ALIGNMENT);
+                btnQuenMatKhau.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+                btnQuenMatKhau.addActionListener(this);
+                pnlCard.add(btnQuenMatKhau);
+
+                pnlCard.add(Box.createVerticalStrut(10));
                 btnDangNhap = new JButton("ĐĂNG NHẬP");
                 btnDangNhap.setBackground(GREEN);
                 btnDangNhap.setForeground(Color.WHITE);
@@ -213,6 +224,24 @@ public class DangNhapUI extends JFrame implements ActionListener {
                 pnlBackground.add(pnlCard);
 
                 return pnlBackground;
+        }
+
+        private void kieuO(JTextField oNhap) {
+                oNhap.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+                oNhap.setPreferredSize(new Dimension(1, 38));
+                oNhap.setMinimumSize(new Dimension(1, 38));
+                oNhap.setBorder(new CompoundBorder(
+                                new LineBorder(new Color(196, 205, 215), 1),
+                                new EmptyBorder(6, 10, 6, 10)));
+        }
+
+        private JPanel taoKhungO(JTextField oNhap) {
+                JPanel khung = new JPanel(new BorderLayout());
+                khung.setOpaque(false);
+                khung.setAlignmentX(Component.LEFT_ALIGNMENT);
+                khung.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+                khung.add(oNhap, BorderLayout.CENTER);
+                return khung;
         }
 
         private void xuLyDangNhap() {
@@ -252,12 +281,71 @@ public class DangNhapUI extends JFrame implements ActionListener {
         }
     }
 
+        private void xuLyQuenMatKhau() {
+                JPanel pnlXacThuc = new JPanel(new GridLayout(4, 1, 8, 8));
+                JTextField txtMaNhanVien = new JTextField();
+                JTextField txtEmail = new JTextField();
+
+                pnlXacThuc.add(new JLabel("Mã nhân viên"));
+                pnlXacThuc.add(txtMaNhanVien);
+                pnlXacThuc.add(new JLabel("Email nhân viên"));
+                pnlXacThuc.add(txtEmail);
+
+                int luaChon = JOptionPane.showConfirmDialog(
+                                this,
+                                pnlXacThuc,
+                                "Quên mật khẩu",
+                                JOptionPane.OK_CANCEL_OPTION,
+                                JOptionPane.PLAIN_MESSAGE);
+                if (luaChon != JOptionPane.OK_OPTION) {
+                        return;
+                }
+
+                String maNhanVien = txtMaNhanVien.getText().trim();
+                String email = txtEmail.getText().trim();
+                try {
+                        boolean daGui = control.guiMatKhauQuen(maNhanVien, email);
+                        if (!daGui) {
+                                JOptionPane.showMessageDialog(
+                                                this,
+                                                "Mã nhân viên hoặc email không khớp với thông tin đã đăng ký!",
+                                                "Không thể xác thực",
+                                                JOptionPane.WARNING_MESSAGE);
+                                return;
+                        }
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Mật khẩu hiện tại đã được gửi đến email của nhân viên.",
+                                        "Đã gửi email",
+                                        JOptionPane.INFORMATION_MESSAGE);
+                } catch (IllegalArgumentException ex) {
+                        JOptionPane.showMessageDialog(this, ex.getMessage(), "Thông báo",
+                                        JOptionPane.WARNING_MESSAGE);
+                        return;
+                } catch (java.sql.SQLException ex) {
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Không thể kết nối cơ sở dữ liệu!\nChi tiết: " + ex.getMessage(),
+                                        "Lỗi cơ sở dữ liệu",
+                                        JOptionPane.ERROR_MESSAGE);
+                } catch (IOException ex) {
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Không thể gửi email. Kiểm tra cấu hình Gmail và kết nối mạng.\nChi tiết: "
+                                                        + ex.getMessage(),
+                                        "Lỗi gửi email",
+                                        JOptionPane.ERROR_MESSAGE);
+                }
+        }
+
         @Override
         public void actionPerformed(ActionEvent e) {
 
                 Object nguon = e.getSource();
                 if (nguon == btnDangNhap || nguon == txtMatKhau) {
                         xuLyDangNhap();
+                } else if (nguon == btnQuenMatKhau) {
+                        xuLyQuenMatKhau();
                 }
         }
 
