@@ -27,7 +27,7 @@ public final class DangNhapControl {
         String noiDung = "Mã nhân viên: " + maNhanVien.trim()
                 + "\nMật khẩu hiện tại: " + matKhau
                 + "\n\nNếu bạn không yêu cầu email này, hãy bỏ qua và báo quản lý cửa hàng.";
-        GmailSmtpSender.send(emailDaTrim, "[TiTi Pet] Mật khẩu hiện tại của bạn", noiDung);
+        GmailSmtpSender.send(emailDaTrim, "[PETSHOPPRO] Mật khẩu hiện tại của bạn", noiDung);
         return true;
     }
 

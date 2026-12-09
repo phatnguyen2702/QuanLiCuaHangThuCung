@@ -166,7 +166,8 @@ public class HoaDonDAO {
                         SELECT ct.maHoaDon, COALESCE(SUM(ct.soLuong * ct.donGia * (1 - COALESCE(ct.phanTramGiam, 0) / 100.0)), 0) AS tongTien
                         FROM ChiTietHoaDon ct WHERE ct.maHoaDon IN (%s)
                         GROUP BY ct.maHoaDon
-                        """.formatted(placeholders);
+                        """
+                        .formatted(placeholders);
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
                     for (int i = 0; i < nhomMa.size(); i++) {
                         ps.setString(i + 1, nhomMa.get(i));

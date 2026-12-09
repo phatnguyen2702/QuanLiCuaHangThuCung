@@ -245,41 +245,44 @@ public class DangNhapUI extends JFrame implements ActionListener {
         }
 
         private void xuLyDangNhap() {
-        char[] matKhau = txtMatKhau.getPassword();
-        NhanVien tk;
-        try {
-            tk = control.dangNhap(txtTaiKhoan.getText(), matKhau);
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Thông báo", JOptionPane.WARNING_MESSAGE);
-            if (txtTaiKhoan.getText().isBlank()) txtTaiKhoan.requestFocus();
-            else txtMatKhau.requestFocus();
-            return;
-        } catch (java.sql.SQLException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Không thể kết nối hoặc truy vấn SQL Server!\nChi tiết: " + ex.getMessage(),
-                    "Lỗi cơ sở dữ liệu", JOptionPane.ERROR_MESSAGE);
-            return;
-        } finally {
-            java.util.Arrays.fill(matKhau, '\0');
+                char[] matKhau = txtMatKhau.getPassword();
+                NhanVien tk;
+                try {
+                        tk = control.dangNhap(txtTaiKhoan.getText(), matKhau);
+                } catch (IllegalArgumentException ex) {
+                        JOptionPane.showMessageDialog(this, ex.getMessage(), "Thông báo", JOptionPane.WARNING_MESSAGE);
+                        if (txtTaiKhoan.getText().isBlank())
+                                txtTaiKhoan.requestFocus();
+                        else
+                                txtMatKhau.requestFocus();
+                        return;
+                } catch (java.sql.SQLException ex) {
+                        JOptionPane.showMessageDialog(this,
+                                        "Không thể kết nối hoặc truy vấn SQL Server!\nChi tiết: " + ex.getMessage(),
+                                        "Lỗi cơ sở dữ liệu", JOptionPane.ERROR_MESSAGE);
+                        return;
+                } finally {
+                        java.util.Arrays.fill(matKhau, '\0');
+                }
+                if (tk == null) {
+                        JOptionPane.showMessageDialog(this, "Tài khoản hoặc mật khẩu không chính xác!",
+                                        "Đăng nhập thất bại", JOptionPane.ERROR_MESSAGE);
+                        txtMatKhau.selectAll();
+                        txtMatKhau.requestFocus();
+                        return;
+                }
+                try {
+                        TrangChuUI trangChu = new TrangChuUI(tk.getMaNhanVien(), tk.getHoTen(), tk.getVaiTro());
+                        trangChu.setVisible(true);
+                        dispose();
+                        JOptionPane.showMessageDialog(trangChu, "Đăng nhập thành công!", "Thông báo",
+                                        JOptionPane.INFORMATION_MESSAGE);
+                } catch (RuntimeException ex) {
+                        JOptionPane.showMessageDialog(this,
+                                        "Đã xác thực nhưng không mở được Trang chủ!\n" + ex.getMessage(),
+                                        "Lỗi mở giao diện", JOptionPane.ERROR_MESSAGE);
+                }
         }
-        if (tk == null) {
-            JOptionPane.showMessageDialog(this, "Tài khoản hoặc mật khẩu không chính xác!",
-                    "Đăng nhập thất bại", JOptionPane.ERROR_MESSAGE);
-            txtMatKhau.selectAll();
-            txtMatKhau.requestFocus();
-            return;
-        }
-        try {
-            TrangChuUI trangChu = new TrangChuUI(tk.getMaNhanVien(), tk.getHoTen(), tk.getVaiTro());
-            trangChu.setVisible(true);
-            dispose();
-            JOptionPane.showMessageDialog(trangChu, "Đăng nhập thành công!", "Thông báo",
-                    JOptionPane.INFORMATION_MESSAGE);
-        } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, "Đã xác thực nhưng không mở được Trang chủ!\n" + ex.getMessage(),
-                    "Lỗi mở giao diện", JOptionPane.ERROR_MESSAGE);
-        }
-    }
 
         private void xuLyQuenMatKhau() {
                 JPanel pnlXacThuc = new JPanel(new GridLayout(4, 1, 8, 8));
