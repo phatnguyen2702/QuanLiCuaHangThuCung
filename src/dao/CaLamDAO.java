@@ -15,6 +15,18 @@ import ConnectDB.connectDB;
 
 public class CaLamDAO {
 
+    private static LocalTime docGio(ResultSet rs, String tenCot) throws SQLException {
+        Time sqlTime = rs.getTime(tenCot);
+        return sqlTime == null ? null : sqlTime.toLocalTime();
+    }
+
+    private static void ghiGio(PreparedStatement ps, int viTri, LocalTime gio) throws SQLException {
+        if (gio == null)
+            ps.setNull(viTri, Types.TIME);
+        else
+            ps.setTime(viTri, Time.valueOf(gio));
+    }
+
     public ArrayList<CaLam> getAll() {
         control.PhanQuyenControl.yeuCau(control.PhanQuyenControl.Quyen.CA_LAM);
         ArrayList<CaLam> list = new ArrayList<>();
@@ -124,18 +136,6 @@ public class CaLamDAO {
             e.printStackTrace();
             return false;
         }
-    }
-
-    private static LocalTime docGio(ResultSet rs, String tenCot) throws SQLException {
-        Time sqlTime = rs.getTime(tenCot);
-        return sqlTime == null ? null : sqlTime.toLocalTime();
-    }
-
-    private static void ghiGio(PreparedStatement ps, int viTri, LocalTime gio) throws SQLException {
-        if (gio == null)
-            ps.setNull(viTri, Types.TIME);
-        else
-            ps.setTime(viTri, Time.valueOf(gio));
     }
 
     private static void kiemTraGioLam(CaLam ca) {

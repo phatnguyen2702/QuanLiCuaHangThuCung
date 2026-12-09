@@ -23,44 +23,27 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 
 public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListener {
-
         private static final Color NAVY = new Color(18, 48, 82);
-
         private static final Color LIGHT_BLUE = new Color(229, 241, 252);
-
         private static final Color BG = new Color(245, 247, 250);
-
         private static final Color GREEN = new Color(72, 196, 62);
-
         private static final Color RED = new Color(210, 70, 70);
-
         private static final Color BLUE = new Color(91, 180, 235);
-
         private static final DateTimeFormatter DINH_DANG_NGAY = DateTimeFormatter.ofPattern("dd/MM/uuuu")
                         .withResolverStyle(ResolverStyle.STRICT);
-
         private final PhanCaControl control = new PhanCaControl();
-
         private final Font fntNoiDung = new Font("Segoe UI", Font.PLAIN, 12);
-
         private JTextField txtMaPhanCa, txtNgayLamViec, txtHoTen, txtLocNgay;
-
         private JComboBox<String> cmbNhanVien, cmbCa, cmbLocNhanVien, cmbLocCa;
-
         private JTable tblPhanCa;
-
         private DefaultTableModel mdlPhanCa;
-
         private JButton btnSua;
-
         private JButton btnChonNgay, btnXoaLocNgay, btnLoc;
         private JButton btnXoa, btnExcel, btnLamMoiDanhSach;
         private JButton btnXemTuan, btnSaoChepTuan;
         private JButton btnLich, btnThem, btnBoChon;
-
         private JLabel lblNgayThongKe, lblSoNhanVienHomNay, lblSoCaHomNay;
         private JButton btnLamMoiThongKe;
-
         private String maDangSua;
 
         public QuanLyPhanCaUI() {
@@ -74,11 +57,9 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JPanel taoPnlTieuDe() {
-
                 JPanel pnlPnl = new JPanel(new BorderLayout());
                 pnlPnl.setBackground(BG);
                 pnlPnl.setBorder(new EmptyBorder(14, 24, 12, 24));
-
                 JLabel lblTitle = new JLabel("PHÂN CA NHÂN VIÊN");
                 lblTitle.setForeground(NAVY);
                 lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 23));
@@ -87,7 +68,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JPanel taoPnlNoiDung() {
-
                 JPanel pnlPnl = new JPanel(new BorderLayout(15, 0));
                 pnlPnl.setBackground(LIGHT_BLUE);
                 pnlPnl.setBorder(new EmptyBorder(12, 18, 15, 18));
@@ -97,16 +77,13 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JPanel taoPnlDanhSach() {
-
                 JPanel pnlPnl = new JPanel(new BorderLayout(0, 9));
                 pnlPnl.setBackground(Color.WHITE);
                 pnlPnl.setBorder(new EmptyBorder(10, 10, 10, 10));
                 pnlPnl.add(taoPnlLoc(), BorderLayout.NORTH);
-
                 mdlPhanCa = new DefaultTableModel(new String[] {
                                 "Mã PC", "Ngày làm việc", "Mã NV", "Họ tên", "Mã ca", "Ca làm"
                 }, 0) {
-
                         @Override
                         public boolean isCellEditable(int row, int col) {
                                 return false;
@@ -129,7 +106,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 lblCenter.setHorizontalAlignment(SwingConstants.CENTER);
                 for (int i : new int[] { 0, 1, 2, 4 })
                         tblPhanCa.getColumnModel().getColumn(i).setCellRenderer(lblCenter);
-
                 int[] doRong = { 65, 105, 75, 140, 65, 170 };
                 for (int i = 0; i < doRong.length; i++)
                         tblPhanCa.getColumnModel().getColumn(i).setPreferredWidth(doRong[i]);
@@ -137,7 +113,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                         if (!e.getValueIsAdjusting() && tblPhanCa.getSelectedRow() >= 0)
                                 hienThiForm();
                 });
-
                 JScrollPane scrScr = new JScrollPane(tblPhanCa);
                 scrScr.setBorder(new LineBorder(new Color(220, 225, 230)));
                 pnlPnl.add(scrScr, BorderLayout.CENTER);
@@ -146,37 +121,28 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JPanel taoPnlLoc() {
-
                 JPanel pnlPnl = new JPanel(new FlowLayout(FlowLayout.LEFT, 7, 4));
                 pnlPnl.setBackground(Color.WHITE);
                 txtLocNgay = new JTextField(9);
                 txtLocNgay.setEditable(false);
                 txtLocNgay.setFont(fntNoiDung);
                 txtLocNgay.setToolTipText("Có thể lọc cả các ngày trong quá khứ");
-
                 btnChonNgay = taoNut("Lịch", NAVY);
-
                 ganHanhDong(btnChonNgay, () -> {
                         LocalDate ngay = LichChonNgay.chonNgay(this,
                                         PhanCaControl.docNgay(txtLocNgay.getText()), false);
                         if (ngay != null)
                                 txtLocNgay.setText(ngay.format(DINH_DANG_NGAY));
                 });
-
                 btnXoaLocNgay = taoNut("×", new Color(108, 117, 125));
                 btnXoaLocNgay.setToolTipText("Bỏ lọc theo ngày");
-
                 ganHanhDong(btnXoaLocNgay, () -> txtLocNgay.setText(""));
-
                 cmbLocNhanVien = new JComboBox<>();
                 cmbLocNhanVien.setPreferredSize(new Dimension(145, 30));
                 cmbLocCa = new JComboBox<>();
                 cmbLocCa.setPreferredSize(new Dimension(110, 30));
-
                 btnLoc = taoNut("Lọc", GREEN);
-
                 ganHanhDong(btnLoc, this::locDuLieu);
-
                 pnlPnl.add(new JLabel("Ngày làm việc"));
                 pnlPnl.add(txtLocNgay);
                 pnlPnl.add(btnChonNgay);
@@ -190,19 +156,13 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JPanel taoPnlNutDuoi() {
-
                 JPanel pnlPnl = new JPanel(new BorderLayout());
                 pnlPnl.setBackground(Color.WHITE);
-
                 JPanel pnlTrai = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
                 pnlTrai.setOpaque(false);
-
                 btnXoa = taoNut("Xóa phân ca", RED);
-
                 ganHanhDong(btnXoa, this::xoa);
-
                 btnExcel = taoNut("Xuất lịch phân ca", new Color(29, 133, 82));
-
                 ganHanhDong(btnExcel, this::xuatExcel);
                 btnXemTuan = taoNut("Xem lịch tuần", NAVY);
                 ganHanhDong(btnXemTuan, this::xemLichTheoTuan);
@@ -215,9 +175,7 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 pnlTrai.add(btnXemTuan);
                 pnlTrai.add(btnSaoChepTuan);
                 pnlPnl.add(pnlTrai, BorderLayout.WEST);
-
                 btnLamMoiDanhSach = taoNut("Làm mới", BLUE);
-
                 ganHanhDong(btnLamMoiDanhSach, () -> {
                         taiDanhMuc();
                         taiDuLieu();
@@ -231,7 +189,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 JPanel pnlPnl = new JPanel(new BorderLayout());
                 pnlPnl.setBackground(Color.WHITE);
                 pnlPnl.setPreferredSize(new Dimension(310, 0));
-
                 JPanel phanTren = new JPanel(new BorderLayout(0, 12));
                 phanTren.setOpaque(false);
                 phanTren.add(taoPnlForm(), BorderLayout.NORTH);
@@ -241,34 +198,27 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JPanel taoPnlForm() {
-
                 JPanel pnlPnl = new JPanel();
                 pnlPnl.setLayout(new BoxLayout(pnlPnl, BoxLayout.Y_AXIS));
                 pnlPnl.setBackground(Color.WHITE);
                 pnlPnl.setBorder(new EmptyBorder(10, 14, 12, 14));
-
                 JLabel lblTitle = new JLabel("TẠO / SỬA PHÂN CA");
                 lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
                 lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
                 lblTitle.setForeground(NAVY);
                 pnlPnl.add(lblTitle);
                 pnlPnl.add(Box.createVerticalStrut(8));
-
                 txtMaPhanCa = new JTextField();
                 txtMaPhanCa.setEditable(false);
                 themTruong(pnlPnl, "Mã phân ca", txtMaPhanCa);
-
                 txtNgayLamViec = new JTextField();
                 txtNgayLamViec.setEditable(false);
                 txtNgayLamViec.setBackground(Color.WHITE);
-
                 JPanel pnlChonNgay = new JPanel(new BorderLayout(4, 0));
                 pnlChonNgay.setBackground(Color.WHITE);
                 pnlChonNgay.setMaximumSize(new Dimension(Integer.MAX_VALUE, 29));
-
                 btnLich = taoNut("Chọn lịch", NAVY);
                 btnLich.setMargin(new Insets(2, 6, 2, 6));
-
                 ganHanhDong(btnLich, () -> {
                         LocalDate ngay = LichChonNgay.chonNgay(this,
                                         PhanCaControl.docNgay(txtNgayLamViec.getText()), true);
@@ -278,9 +228,7 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 pnlChonNgay.add(txtNgayLamViec, BorderLayout.CENTER);
                 pnlChonNgay.add(btnLich, BorderLayout.EAST);
                 themTruong(pnlPnl, "Ngày làm việc (từ hôm nay)", pnlChonNgay);
-
                 cmbNhanVien = new JComboBox<>();
-
                 cmbNhanVien.addActionListener(e -> capNhatHoTen());
                 themTruong(pnlPnl, "Nhân viên", cmbNhanVien);
                 txtHoTen = new JTextField();
@@ -288,20 +236,14 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 themTruong(pnlPnl, "Họ tên", txtHoTen);
                 cmbCa = new JComboBox<>();
                 themTruong(pnlPnl, "Ca làm việc", cmbCa);
-
                 JPanel pnlNut = new JPanel(new FlowLayout(FlowLayout.CENTER, 7, 0));
                 pnlNut.setOpaque(false);
-
                 btnThem = taoNut("Thêm +", GREEN);
-
                 ganHanhDong(btnThem, this::them);
                 btnSua = taoNut("Sửa", NAVY);
                 btnSua.setEnabled(false);
-
                 ganHanhDong(btnSua, this::sua);
-
                 btnBoChon = taoNut("Bỏ chọn", new Color(108, 117, 125));
-
                 ganHanhDong(btnBoChon, this::lamMoiForm);
                 pnlNut.add(btnThem);
                 pnlNut.add(btnSua);
@@ -319,31 +261,26 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 khung.setBorder(BorderFactory.createCompoundBorder(
                                 BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(215, 226, 237)),
                                 new EmptyBorder(12, 14, 14, 14)));
-
                 JPanel hangTieuDe = new JPanel(new BorderLayout(6, 0));
                 hangTieuDe.setOpaque(false);
                 JLabel tieuDe = new JLabel("Tổng quan phân ca hôm nay");
                 tieuDe.setFont(new Font("Segoe UI", Font.BOLD, 14));
                 tieuDe.setForeground(NAVY);
                 hangTieuDe.add(tieuDe, BorderLayout.CENTER);
-
                 btnLamMoiThongKe = new JButton("↻");
                 btnLamMoiThongKe.setFocusable(false);
                 btnLamMoiThongKe.setToolTipText("Cập nhật thống kê phân ca hôm nay từ SQL Server");
                 btnLamMoiThongKe.setMargin(new Insets(1, 5, 1, 5));
                 ganHanhDong(btnLamMoiThongKe, this::taiThongKeHomNay);
                 hangTieuDe.add(btnLamMoiThongKe, BorderLayout.EAST);
-
                 lblNgayThongKe = new JLabel();
                 lblNgayThongKe.setFont(new Font("Segoe UI", Font.PLAIN, 11));
                 lblNgayThongKe.setForeground(new Color(91, 105, 120));
-
                 JPanel phanDau = new JPanel(new BorderLayout(0, 7));
                 phanDau.setOpaque(false);
                 phanDau.add(hangTieuDe, BorderLayout.NORTH);
                 phanDau.add(lblNgayThongKe, BorderLayout.SOUTH);
                 khung.add(phanDau, BorderLayout.NORTH);
-
                 lblSoNhanVienHomNay = new JLabel("0");
                 lblSoCaHomNay = new JLabel("0");
                 JPanel luoiChiSo = new JPanel(new GridLayout(1, 2, 10, 0));
@@ -383,7 +320,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private void themTruong(JPanel pnlPnl, String nhan, JComponent control) {
-
                 JLabel lblLbl = new JLabel(nhan);
                 lblLbl.setFont(fntNoiDung);
                 lblLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -398,9 +334,7 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private void taiDanhMuc() {
-
                 String maNV = maDaChon(cmbNhanVien);
-
                 String maCa = maDaChon(cmbCa);
                 if (cmbNhanVien != null) {
                         cmbNhanVien.removeAllItems();
@@ -435,7 +369,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 mdlPhanCa.setRowCount(0);
                 for (LichPhanCa pc : ds) {
                         String strNgay = pc.getNgayLamViec() == null ? "" : pc.getNgayLamViec().format(DINH_DANG_NGAY);
-
                         String thongTinCa = pc.getThongTinCa();
                         mdlPhanCa.addRow(new Object[] { pc.getMaPhanCa(), strNgay,
                                         pc.getMaNhanVien(), pc.getHoTen(), pc.getMaCa(), thongTinCa });
@@ -443,15 +376,12 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private void hienThiForm() {
-
                 int row = tblPhanCa.getSelectedRow();
                 if (row < 0)
                         return;
                 int modelRow = tblPhanCa.convertRowIndexToModel(row);
                 maDangSua = String.valueOf(mdlPhanCa.getValueAt(modelRow, 0));
-
                 txtMaPhanCa.setText(maDangSua);
-
                 txtNgayLamViec.setText(String.valueOf(mdlPhanCa.getValueAt(modelRow, 1)));
                 chonTheoMa(cmbNhanVien, String.valueOf(mdlPhanCa.getValueAt(modelRow, 2)));
                 chonTheoMa(cmbCa, String.valueOf(mdlPhanCa.getValueAt(modelRow, 4)));
@@ -478,10 +408,8 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         private void capNhatHoTen() {
                 if (txtHoTen == null)
                         return;
-
                 String selected = cmbNhanVien.getSelectedItem() == null ? "" : cmbNhanVien.getSelectedItem().toString();
                 int pos = selected.indexOf(" - ");
-
                 txtHoTen.setText(pos >= 0 ? selected.substring(pos + 3) : "");
         }
 
@@ -532,14 +460,12 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private void xoa() {
-
                 int row = tblPhanCa.getSelectedRow();
                 if (row < 0) {
                         canhBao("Vui lòng chọn phân ca cần xóa.");
                         return;
                 }
                 int modelRow = tblPhanCa.convertRowIndexToModel(row);
-
                 String ma = String.valueOf(mdlPhanCa.getValueAt(modelRow, 0));
                 if (JOptionPane.showConfirmDialog(this, "Xóa phân ca " + ma + "?",
                                 "Xác nhận xóa", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
@@ -568,9 +494,7 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
 
         private void lamMoiFormKhongXoaBoLoc() {
                 maDangSua = null;
-
                 txtMaPhanCa.setText(control.taoMaPhanCa());
-
                 txtNgayLamViec.setText(LocalDate.now().format(DINH_DANG_NGAY));
                 tblPhanCa.clearSelection();
                 if (btnSua != null)
@@ -584,7 +508,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 if (cmbCa.getItemCount() > 0)
                         cmbCa.setSelectedIndex(0);
                 if (txtLocNgay != null)
-
                         txtLocNgay.setText("");
                 if (cmbLocNhanVien.getItemCount() > 0)
                         cmbLocNhanVien.setSelectedIndex(0);
@@ -601,16 +524,12 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                                 null, tuyChon, tuyChon[0]);
                 if (kieu != 0 && kieu != 1)
                         return;
-
                 boolean theoTuan = kieu == 1;
                 LocalDate ngayDangLoc = PhanCaControl.docNgay(txtLocNgay.getText());
                 LocalDate ngayChon;
-
                 if (!theoTuan && ngayDangLoc != null) {
-
                         ngayChon = ngayDangLoc;
                 } else {
-
                         ngayChon = LichChonNgay.chonNgay(this,
                                         ngayDangLoc != null ? ngayDangLoc : LocalDate.now(), false);
                         if (ngayChon == null)
@@ -618,13 +537,11 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                         if (!theoTuan)
                                 txtLocNgay.setText(ngayChon.format(DINH_DANG_NGAY));
                 }
-
                 LocalDate tuNgay = theoTuan ? PhanCaControl.dauTuan(ngayChon) : ngayChon;
                 LocalDate denNgay = theoTuan ? tuNgay.plusDays(6) : tuNgay;
                 String phamVi = theoTuan
                                 ? "tuần " + PhanCaControl.khoangTuan(tuNgay)
                                 : "ngày " + tuNgay.format(DINH_DANG_NGAY);
-
                 String maNV = maDaChon(cmbLocNhanVien);
                 String maCa = maDaChon(cmbLocCa);
                 List<String[]> rows;
@@ -634,12 +551,10 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                         baoLoi(ex);
                         return;
                 }
-
                 if (rows.isEmpty()) {
                         canhBao("Không có phân ca để xuất trong " + phamVi + ".");
                         return;
                 }
-
                 String tenTep = theoTuan
                                 ? "LichPhanCa_Tuan_" + tuNgay + "_den_" + denNgay + ".xlsx"
                                 : "LichPhanCa_Ngay_" + tuNgay + ".xlsx";
@@ -649,7 +564,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 chonTep.setSelectedFile(new File(tenTep));
                 if (chonTep.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
                         return;
-
                 File tep = chonTep.getSelectedFile();
                 if (!tep.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".xlsx"))
                         tep = new File(tep.getParentFile(), tep.getName() + ".xlsx");
@@ -657,7 +571,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                                 "Tệp đã tồn tại. Bạn có muốn ghi đè?", "Xác nhận",
                                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
                         return;
-
                 try {
                         control.xuatExcel(tep.toPath(), rows);
                         thongBao("Đã xuất " + rows.size() + " phân ca trong " + phamVi
@@ -672,7 +585,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 JDialog dialog = new JDialog(cha, "Lịch phân ca theo tuần", Dialog.ModalityType.APPLICATION_MODAL);
                 dialog.setLayout(new BorderLayout(10, 10));
                 ((JPanel) dialog.getContentPane()).setBorder(new EmptyBorder(14, 14, 12, 14));
-
                 LocalDate daLoc = PhanCaControl.docNgay(txtLocNgay.getText());
                 LocalDate[] tuan = { PhanCaControl.dauTuan(daLoc == null ? LocalDate.now() : daLoc) };
                 JLabel lblTuan = new JLabel();
@@ -689,7 +601,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 thanhTren.add(sau);
                 thanhTren.add(lblTuan);
                 dialog.add(thanhTren, BorderLayout.NORTH);
-
                 DefaultTableModel modelTuan = new DefaultTableModel() {
                         @Override
                         public boolean isCellEditable(int row, int column) {
@@ -706,7 +617,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 bangTuan.getTableHeader().setReorderingAllowed(false);
                 bangTuan.setSelectionBackground(new Color(207, 222, 235));
                 bangTuan.setFillsViewportHeight(true);
-
                 bangTuan.setDefaultRenderer(Object.class, new TableCellRenderer() {
                         @Override
                         public Component getTableCellRendererComponent(JTable table, Object value,
@@ -729,7 +639,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 JScrollPane cuon = new JScrollPane(bangTuan);
                 cuon.setBorder(new LineBorder(new Color(210, 220, 230)));
                 dialog.add(cuon, BorderLayout.CENTER);
-
                 JLabel tongKet = new JLabel();
                 tongKet.setFont(fntNoiDung);
                 JButton dong = taoNut("Đóng", new Color(108, 117, 125));
@@ -738,7 +647,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 duoi.add(tongKet, BorderLayout.WEST);
                 duoi.add(dong, BorderLayout.EAST);
                 dialog.add(duoi, BorderLayout.SOUTH);
-
                 Runnable taiTuan = () -> {
                         try {
                                 LocalDate thuHai = tuan[0];
@@ -755,7 +663,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                                         bangTuan.getColumnModel().getColumn(c).setPreferredWidth(163);
                                 modelTuan.setRowCount(0);
                                 List<LichPhanCa> phanCaTuan = control.layPhanCaTrongTuan(thuHai);
-
                                 List<Object[]> hangTuan = control.bangLichTuan(phanCaTuan);
                                 for (Object[] hang : hangTuan)
                                         modelTuan.addRow(hang);
@@ -786,7 +693,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                                 taiTuan.run();
                         }
                 });
-
                 dialog.setSize(1350, 655);
                 dialog.setMinimumSize(new Dimension(980, 450));
                 dialog.setLocationRelativeTo(cha);
@@ -848,7 +754,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                 g.weightx = 0;
                 noidung.add(chonDich, g);
                 dialog.add(noidung, BorderLayout.CENTER);
-
                 JLabel huongDan = new JLabel("<html>Giữ nguyên nhân viên và ca làm; chuyển đúng thứ trong tuần.<br>"
                                 + "Tự bỏ qua ca trùng giờ hoặc ngày quá khứ; không ghi đè lịch đích.</html>");
                 huongDan.setForeground(NAVY);
@@ -922,7 +827,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
                                 }
                         }.execute();
                 });
-
                 dialog.setSize(690, 260);
                 dialog.setMinimumSize(new Dimension(630, 260));
                 dialog.setLocationRelativeTo(cha);
@@ -930,7 +834,6 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         }
 
         private JButton taoNut(String text, Color nen) {
-
                 JButton btnBtn = new JButton(text);
                 btnBtn.setBackground(nen);
                 btnBtn.setForeground(Color.WHITE);
@@ -983,5 +886,4 @@ public class QuanLyPhanCaUI extends JFrame implements ActionListener, MouseListe
         @Override
         public void mouseExited(MouseEvent e) {
         }
-
 }

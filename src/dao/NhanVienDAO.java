@@ -12,23 +12,6 @@ import java.util.Locale;
 
 public class NhanVienDAO {
 
-    private void kiemTraKichThuoc(NhanVien nv) throws SQLException {
-        kiemTraDoDai("Mã nhân viên", nv.getMaNhanVien(), 10, true);
-        kiemTraDoDai("Họ tên", nv.getHoTen(), 50, false);
-        kiemTraDoDai("Email", nv.getEmail(), 30, false);
-        kiemTraDoDai("Mật khẩu", nv.getMatKhau(), 255, false);
-        kiemTraDoDai("Giới tính", nv.getGioiTinh(), 10, false);
-        kiemTraDoDai("Vai trò", nv.getVaiTro(), 50, false);
-    }
-
-    private void kiemTraDoDai(String tenTruong, String giaTri, int gioiHan, boolean batBuoc)
-            throws SQLException {
-        if ((giaTri == null || giaTri.isBlank()) && batBuoc)
-            throw new SQLException(tenTruong + " không được để trống.");
-        if (giaTri != null && giaTri.length() > gioiHan)
-            throw new SQLException(tenTruong + " không được vượt quá " + gioiHan + " ký tự.");
-    }
-
     private NhanVien docNhanVien(ResultSet rs) throws SQLException {
         return new NhanVien(
                 rs.getString("maNhanVien"),
@@ -69,7 +52,6 @@ public class NhanVienDAO {
 
     public boolean them(NhanVien nv) throws SQLException {
         PhanQuyenControl.yeuCau(PhanQuyenControl.Quyen.TAI_KHOAN);
-        kiemTraKichThuoc(nv);
         String sql = "INSERT INTO NhanVien(maNhanVien, hoTen, soDienThoai, email, matKhau, gioiTinh, vaiTro) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
@@ -101,7 +83,6 @@ public class NhanVienDAO {
     public boolean sua(NhanVien nv) {
         PhanQuyenControl.yeuCau(PhanQuyenControl.Quyen.TAI_KHOAN);
         try {
-            kiemTraKichThuoc(nv);
             String sql = "UPDATE NhanVien SET hoTen=?, soDienThoai=?, email=?, matKhau=?, gioiTinh=?, vaiTro=? "
                     + "WHERE maNhanVien=?";
             try (Connection con = ConnectDB.connectDB.getConnection();

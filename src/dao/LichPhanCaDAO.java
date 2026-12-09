@@ -128,15 +128,14 @@ public class LichPhanCaDAO {
     }
 
     public boolean daPhanCa(String maNhanVien, String maCa, java.sql.Date ngayLamViec) {
-        String sql = "SELECT CASE WHEN EXISTS (SELECT 1 FROM LichPhanCa WHERE maNhanVien=? AND maCa=? AND ngayLamViec=?) "
-                + "THEN 1 ELSE 0 END";
+        String sql = "SELECT 1 FROM LichPhanCa WHERE maNhanVien=? AND maCa=? AND ngayLamViec=?";
         try (Connection con = connectDB.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, maNhanVien);
             ps.setString(2, maCa);
             ps.setDate(3, ngayLamViec);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getInt(1) > 0;
+                return rs.next();
             }
         } catch (SQLException e) {
             e.printStackTrace();
