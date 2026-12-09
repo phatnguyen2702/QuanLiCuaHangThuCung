@@ -346,6 +346,12 @@ public class TraCuuLichSuHoaDonUI extends JFrame implements ActionListener, Mous
                     "Không thể tải danh sách hóa đơn.\n" + e.getMessage(),
                     "Lỗi tra cứu hóa đơn",
                     JOptionPane.ERROR_MESSAGE);
+        } catch (SecurityException e) {
+            JOptionPane.showMessageDialog(
+                    pnlNoiDung,
+                    e.getMessage(),
+                    "Không có quyền truy cập",
+                    JOptionPane.WARNING_MESSAGE);
         }
     }
 

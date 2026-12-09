@@ -11,6 +11,20 @@ import java.sql.SQLException;
 
 public class DangNhapDAO {
 
+    public String layMatKhauQuen(String maNhanVien, String email) throws SQLException {
+        String sql = "SELECT matKhau FROM NhanVien "
+                + "WHERE UPPER(TRIM(maNhanVien)) = UPPER(TRIM(?)) "
+                + "AND LOWER(TRIM(email)) = LOWER(TRIM(?))";
+        try (Connection con = connectDB.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, maNhanVien);
+            ps.setString(2, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("matKhau") : null;
+            }
+        }
+    }
+
     public NhanVien xacThuc(String tenDangNhap, String matKhau) throws SQLException {
         String sql = "SELECT maNhanVien, hoTen, soDienThoai, email, matKhau, gioiTinh, vaiTro FROM NhanVien";
 
