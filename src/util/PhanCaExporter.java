@@ -9,15 +9,10 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-
 public final class PhanCaExporter {
 
     private PhanCaExporter() {
     }
-
-
-
-
 
     public static void xuat(Path tep, String[] tenCot, List<String[]> duLieu) throws IOException {
         if (tenCot == null || tenCot.length == 0)
@@ -94,11 +89,6 @@ public final class PhanCaExporter {
         }
     }
 
-
-
-
-
-
     private static void ghiDong(StringBuilder out, int row, String[] ds, boolean tieuDe) {
         out.append("<row r=\"").append(row).append("\">");
         for (int col = 0; col < ds.length; col++) {
@@ -113,9 +103,6 @@ public final class PhanCaExporter {
         out.append("</row>");
     }
 
-
-
-
     private static String cotExcel(int i) {
 
         StringBuilder s = new StringBuilder();
@@ -127,17 +114,10 @@ public final class PhanCaExporter {
         return s.toString();
     }
 
-
-
-
     private static String xml(String s) {
         return s.replace("&", "&amp;").replace("<", "&lt;")
                 .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;");
     }
-
-
-
-
 
     private static void ghi(ZipOutputStream zip, String name, String text) throws IOException {
         zip.putNextEntry(new ZipEntry(name));
